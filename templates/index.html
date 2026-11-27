@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <title>EcoFuel — Vehicle CO2 Emission Prediction Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Inter:wght@400;500;600&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#bec2ff",
+            "secondary": "#50d8e9",
+            "tertiary": "#ffb689",
+            "on-surface": "#e5e2e3",
+            "on-surface-variant": "#c6c5d8",
+            "custom-bg": "#070708",
+            "custom-divider": "#232426",
+            "custom-card-bg": "#101112",
+            "custom-sidebar": "#0d0e0f",
+            "custom-panel": "#111214",
+            "custom-text-muted": "#9A9DA3",
+            "custom-btn-primary": "#5E6BFF",
+            "custom-btn-text": "#F0F1F2",
+            "custom-divider-light": "#1B1C1E"
+          },
+          fontFamily: {
+            "display": ["Manrope", "sans-serif"],
+            "sans": ["Inter", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #070708;
+      color: #e5e2e3;
+      font-family: 'Inter', sans-serif;
+    }
+    .font-display {
+      font-family: 'Manrope', sans-serif;
+      font-weight: 520;
+    }
+    .mono-data {
+      font-family: 'Inter', sans-serif;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
+    }
+    .glass-panel {
+      background: rgba(16, 17, 18, 0.82);
+      backdrop-filter: blur(20px);
+    }
+    .inner-glow {
+      box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+    }
+    input[type="range"] {
+      accent-color: #5E6BFF;
+    }
+    html {
+      scroll-behavior: smooth;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-custom-btn-primary selection:text-white">
+  <!-- Fixed Header -->
+  <header class="bg-custom-bg/95 backdrop-blur-md w-full top-0 h-[80px] border-b border-custom-divider z-50 fixed">
+    <div class="flex justify-between items-center w-full px-6 md:px-8 max-w-[1728px] mx-auto h-full">
+      <a href="/" class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-full border border-custom-text-muted/60 flex items-center justify-center text-on-surface font-display font-bold text-sm">E</div>
+        <span class="font-display text-[22px] tracking-tight text-on-surface">EcoFuel</span>
+      </a>
+      <nav class="hidden md:flex gap-6 h-full items-center text-[14px]">
+        <a class="text-primary border-b-2 border-primary pb-1 transition-colors" href="#predictor">Predictor</a>
+        <a class="text-on-surface-variant hover:text-primary transition-colors" href="#architecture">Model</a>
+        <a class="text-on-surface-variant hover:text-primary transition-colors" href="#telemetry">Dataset</a>
+        <a class="text-on-surface-variant hover:text-primary transition-colors" href="#benchmarks">Benchmarks</a>
+        <a class="text-on-surface-variant hover:text-primary transition-colors" href="#pipeline">Pipeline</a>
+      </nav>
+      <div class="flex gap-3 items-center">
+        <a class="hidden sm:inline-flex text-[14px] text-on-surface-variant hover:text-primary transition-colors px-4 py-2 rounded border border-custom-divider" href="#telemetry">1,067 Vehicles</a>
+        <a class="text-[14px] bg-white text-black px-4 py-2 rounded hover:bg-opacity-90 transition-colors font-semibold" href="#predictor">Run Predictor</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-[1728px] mx-auto mt-[80px]">
+    <!-- Hero & Interactive Command Dashboard -->
+    <section id="predictor" class="px-6 md:px-8 pt-16 pb-24 relative">
+      <div class="max-w-[1516px] mx-auto">
+        <div class="flex flex-col lg:flex-row lg:justify-between lg:items-end mb-10 gap-6">
+          <div class="max-w-3xl">
+            <h1 class="font-display text-[44px] sm:text-[60px] lg:text-[72px] leading-[1.08] tracking-[-0.05em] text-on-surface mb-4">
+              Predict vehicle CO2 with precision
+            </h1>
+            <p class="text-[18px] text-custom-text-muted max-w-2xl leading-relaxed">
+              EcoFuel transforms engine displacement specs into real-time carbon emission estimates using a Linear Regression model trained on 1,067 certified vehicle records.
+            </p>
+          </div>
+          <div class="text-left lg:text-right pb-1">
+            <a class="text-custom-text-muted mono-data text-[13px] hover:text-primary inline-flex items-center gap-1.5 transition-colors" href="#telemetry">
+              Live inference engine · model.pkl <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Command Dashboard -->
+        <div class="w-full bg-custom-card-bg rounded-xl border border-custom-divider overflow-visible lg:overflow-hidden flex flex-col lg:flex-row min-h-[640px] inner-glow shadow-2xl relative">
+          <!-- Sidebar -->
+          <aside class="w-full lg:w-64 bg-custom-sidebar border-b lg:border-b-0 lg:border-r border-custom-divider p-4 flex flex-col gap-2">
+            <div class="text-[11px] text-custom-text-muted uppercase tracking-widest mb-2 px-2">Telemetry</div>
+            <a href="#predictor" class="flex items-center gap-2.5 px-3 py-2 bg-custom-divider/80 rounded text-[14px] text-on-surface">
+              <span class="material-symbols-outlined text-[18px]">grid_view</span>Overview
+            </a>
+            <a href="#engine-form" class="flex items-center gap-2.5 px-3 py-2 text-[14px] text-custom-text-muted hover:text-on-surface rounded hover:bg-custom-divider/40 transition-colors">
+              <span class="material-symbols-outlined text-[18px]">speed</span>CO2 Predictor
+            </a>
+            <a href="#regression-chart" class="flex items-center gap-2.5 px-3 py-2 text-[14px] text-custom-text-muted hover:text-on-surface rounded hover:bg-custom-divider/40 transition-colors">
+              <span class="material-symbols-outlined text-[18px]">show_chart</span>Regression Curve
+            </a>
+            <a href="#telemetry" class="flex items-center gap-2.5 px-3 py-2 text-[14px] text-custom-text-muted hover:text-on-surface rounded hover:bg-custom-divider/40 transition-colors">
+              <span class="material-symbols-outlined text-[18px]">directions_car</span>Vehicle Dataset
+            </a>
+            <a href="#benchmarks" class="flex items-center gap-2.5 px-3 py-2 text-[14px] text-custom-text-muted hover:text-on-surface rounded hover:bg-custom-divider/40 transition-colors">
+              <span class="material-symbols-outlined text-[18px]">bar_chart</span>Class Benchmarks
+            </a>
+            <a href="#architecture" class="flex items-center gap-2.5 px-3 py-2 text-[14px] text-custom-text-muted hover:text-on-surface rounded hover:bg-custom-divider/40 transition-colors">
+              <span class="material-symbols-outlined text-[18px]">hub</span>Model Specs
+            </a>
+
+            <div class="mt-auto pt-4 border-t border-custom-divider-light hidden lg:block">
+              <div class="text-[11px] text-custom-text-muted uppercase tracking-wider mb-1">Dataset Baseline</div>
+              <div class="mono-data text-[13px] text-on-surface">Avg: {{ summary.avg_co2 }} g/km</div>
+              <div class="mono-data text-[12px] text-custom-text-muted">Mean Engine: {{ summary.avg_engine }} L</div>
+            </div>
+          </aside>
+
+          <!-- Center Area -->
+          <div class="flex-1 p-5 md:p-6 flex flex-col gap-5 bg-[#0a0a0b]">
+            <!-- Top KPI Row -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div class="bg-custom-card-bg border border-custom-divider rounded p-4 inner-glow">
+                <div class="text-[12px] text-custom-text-muted mb-1">Predicted CO2</div>
+                <div id="kpi-co2" class="font-display text-[24px] text-on-surface mono-data">203 g/km</div>
+                <div id="kpi-delta" class="text-[12px] text-[#50d8e9] mt-1">-21% vs fleet avg</div>
+              </div>
+              <div class="bg-custom-card-bg border border-custom-divider rounded p-4 inner-glow">
+                <div class="text-[12px] text-custom-text-muted mb-1">Engine Size</div>
+                <div id="kpi-engine" class="font-display text-[24px] text-on-surface mono-data">2.0 L</div>
+                <div class="text-[12px] text-custom-text-muted mt-1">Displacement input</div>
+              </div>
+              <div class="bg-custom-card-bg border border-custom-divider rounded p-4 inner-glow">
+                <div class="text-[12px] text-custom-text-muted mb-1">Emission Tier</div>
+                <div id="kpi-tier" class="font-display text-[24px] text-on-surface">Moderate</div>
+                <div id="kpi-tier-status" class="text-[12px] text-[#50d8e9] mt-1">Standard fleet range</div>
+              </div>
+              <div class="bg-custom-card-bg border border-custom-divider rounded p-4 inner-glow">
+                <div class="text-[12px] text-custom-text-muted mb-1">Training Records</div>
+                <div class="font-display text-[24px] text-on-surface mono-data">{{ summary.count }}</div>
+                <div class="text-[12px] text-custom-text-muted mt-1">Certified vehicles</div>
+              </div>
+            </div>
+
+            <!-- Interactive Predictor Form + Regression Chart -->
+            <div class="grid grid-cols-1 xl:grid-cols-5 gap-4">
+              <!-- Form -->
+              <form id="engine-form" action="/" method="POST" class="xl:col-span-2 bg-custom-card-bg border border-custom-divider rounded p-4 inner-glow flex flex-col justify-between gap-4">
+                <div>
+                  <div class="flex justify-between items-center border-b border-custom-divider-light pb-2.5 mb-3">
+                    <span class="text-[14px] font-semibold text-on-surface">Engine Displacement Input</span>
+                    <span class="mono-data text-[12px] text-primary">Liters (L)</span>
+                  </div>
+                  <label for="engine-input" class="block text-[12px] text-custom-text-muted mb-2">
+                    Enter or slide engine size (1.0L – 8.4L)
+                  </label>
+                  <div class="flex gap-2 items-center mb-3">
+                    <input
+                      id="engine-input"
+                      name="Engine"
+                      type="number"
+                      step="0.1"
+                      min="0.5"
+                      max="12.0"
+                      value="2.0"
+                      required
+                      class="w-full bg-[#070708] border border-custom-divider-light rounded px-3 py-2 text-on-surface mono-data text-[15px] focus:outline-none focus:border-custom-btn-primary focus:ring-2 focus:ring-custom-btn-primary/20"
+                    />
+                    <span class="text-[13px] text-custom-text-muted mono-data px-2">L</span>
+                  </div>
+                  <input
+                    id="engine-slider"
+                    type="range"
+                    min="1.0"
+                    max="7.0"
+                    step="0.1"
+                    value="2.0"
+                    class="w-full h-1.5 bg-custom-divider rounded-lg cursor-pointer mb-3"
+                  />
+                  <div class="flex flex-wrap gap-1.5">
+                    <button type="button" data-engine="1.4" class="preset-btn text-[11px] mono-data px-2.5 py-1 rounded bg-[#151617] border border-custom-divider text-custom-text-muted hover:text-on-surface hover:border-primary/50 transition-colors">1.4L Compact</button>
+                    <button type="button" data-engine="2.0" class="preset-btn text-[11px] mono-data px-2.5 py-1 rounded bg-[#151617] border border-custom-divider text-on-surface border-primary/50 transition-colors">2.0L Sedan</button>
+                    <button type="button" data-engine="3.5" class="preset-btn text-[11px] mono-data px-2.5 py-1 rounded bg-[#151617] border border-custom-divider text-custom-text-muted hover:text-on-surface hover:border-primary/50 transition-colors">3.5L SUV</button>
+                    <button type="button" data-engine="5.3" class="preset-btn text-[11px] mono-data px-2.5 py-1 rounded bg-[#151617] border border-custom-divider text-custom-text-muted hover:text-on-surface hover:border-primary/50 transition-colors">5.3L Truck</button>
+                  </div>
+                </div>
+                <div class="flex gap-2 pt-2">
+                  <button type="submit" class="flex-1 bg-custom-btn-primary hover:bg-[#4e5bf0] text-custom-btn-text py-2 px-4 rounded text-[13px] font-semibold transition-colors">
+                    Predict CO2
+                  </button>
+                </div>
+              </form>
+
+              <!-- Regression Visualization -->
+              <div id="regression-chart" class="xl:col-span-3 bg-custom-card-bg border border-custom-divider rounded p-4 inner-glow flex flex-col min-h-[230px]">
+                <div class="flex justify-between items-center border-b border-custom-divider-light pb-2.5 mb-3">
+                  <span class="text-[14px] font-semibold text-on-surface">Linear Regression Curve</span>
+                  <span class="mono-data text-[12px] text-custom-text-muted">y = 39.25x + 124.69</span>
+                </div>
+                <div class="flex-1 rounded bg-[#070708] border border-custom-divider-light relative overflow-hidden p-2">
+                  <svg id="reg-svg" class="w-full h-full min-h-[160px]" viewBox="0 0 400 160" preserveAspectRatio="none">
+                    <!-- Grid lines -->
+                    <line x1="0" y1="40" x2="400" y2="40" stroke="#1B1C1E" stroke-width="1" />
+                    <line x1="0" y1="80" x2="400" y2="80" stroke="#1B1C1E" stroke-width="1" />
+                    <line x1="0" y1="120" x2="400" y2="120" stroke="#1B1C1E" stroke-width="1" />
+                    <!-- Sample scatter points -->
+                    <circle cx="48" cy="122" r="2.2" fill="#454655" />
+                    <circle cx="80" cy="108" r="2.2" fill="#454655" />
+                    <circle cx="115" cy="98" r="2.2" fill="#454655" />
+                    <circle cx="150" cy="87" r="2.2" fill="#454655" />
+                    <circle cx="195" cy="75" r="2.2" fill="#454655" />
+                    <circle cx="240" cy="60" r="2.2" fill="#454655" />
+                    <circle cx="290" cy="46" r="2.2" fill="#454655" />
+                    <circle cx="345" cy="30" r="2.2" fill="#454655" />
+                    <!-- Regression Line -->
+                    <line x1="20" y1="132" x2="380" y2="22" stroke="#5E6BFF" stroke-width="1.8" />
+                    <!-- Active Prediction Marker -->
+                    <line id="marker-v" x1="80" y1="0" x2="80" y2="160" stroke="#50d8e9" stroke-dasharray="3 3" stroke-width="1" opacity="0.6" />
+                    <circle id="marker-glow" cx="80" cy="113" r="8" fill="#50d8e9" opacity="0.22" />
+                    <circle id="marker-dot" cx="80" cy="113" r="4" fill="#50d8e9" stroke="#070708" stroke-width="1.5" />
+                  </svg>
+                  <div class="absolute bottom-2 left-3 text-[11px] mono-data text-custom-text-muted">1.0L</div>
+                  <div class="absolute bottom-2 right-3 text-[11px] mono-data text-custom-text-muted">7.0L</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bottom 2 Panels -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="bg-custom-card-bg border border-custom-divider rounded p-4 inner-glow">
+                <div class="text-[14px] font-semibold text-on-surface border-b border-custom-divider-light pb-2 mb-3">Quick Vehicle Benchmarks</div>
+                <div class="space-y-2">
+                  {% for item in summary.samples[:3] %}
+                  <button type="button" data-engine="{{ item.engine }}" class="preset-btn w-full flex justify-between items-center text-[12px] py-1 px-1.5 rounded hover:bg-[#151617] transition-colors text-left">
+                    <span class="text-on-surface truncate pr-2">{{ item.make }} {{ item.model }} <span class="text-custom-text-muted">({{ item.engine }}L)</span></span>
+                    <span class="mono-data text-[#50d8e9] shrink-0">{{ item.co2 }} g/km</span>
+                  </button>
+                  {% endfor %}
+                </div>
+              </div>
+
+              <div class="bg-custom-card-bg border border-custom-divider rounded p-4 inner-glow flex flex-col justify-between">
+                <div class="text-[14px] font-semibold text-on-surface border-b border-custom-divider-light pb-2 mb-3">Fleet Emission Threshold</div>
+                <div class="space-y-2">
+                  <div class="h-2 bg-custom-divider rounded w-full overflow-hidden">
+                    <div id="threshold-bar" class="h-full bg-primary rounded transition-all duration-300" style="width: 45%"></div>
+                  </div>
+                  <div class="flex justify-between text-[12px] text-custom-text-muted mono-data">
+                    <span id="threshold-label">203 g/km vs 450 g/km max</span>
+                    <span>Fleet Avg: {{ summary.avg_co2 }} g/km</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Panel -->
+          <div class="w-full lg:w-80 bg-custom-panel border-t lg:border-t-0 lg:border-l border-custom-divider p-5 flex flex-col gap-4 relative">
+            <div class="text-[14px] font-semibold text-on-surface border-b border-custom-divider-light pb-2.5 flex justify-between items-center">
+              EcoFuel Intelligence
+              <span id="intel-dot" class="w-2 h-2 rounded-full bg-[#50d8e9]"></span>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <div class="text-[12px] text-custom-text-muted">Recommended Action</div>
+              <div id="intel-rec" class="bg-custom-card-bg border border-custom-divider rounded p-3 text-[13px] text-on-surface leading-relaxed">
+                Balanced output. Consider hybrid powertrains or eco-tuning to reduce fuel burn by 12-18%.
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <div class="text-[12px] text-custom-text-muted">Model Summary</div>
+              <div class="bg-custom-card-bg border border-custom-divider rounded p-3 text-[13px] text-custom-text-muted leading-relaxed">
+                Ordinary Least Squares Linear Regression trained on <span class="text-on-surface mono-data">ENGINESIZE</span> vs <span class="text-on-surface mono-data">CO2EMISSIONS</span>.
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1.5 flex-1">
+              <div class="text-[12px] text-custom-text-muted">Inference Log</div>
+              <div id="inference-log" class="space-y-2 overflow-y-auto max-h-[150px]">
+                <div class="text-[12px] mono-data text-on-surface border-l-2 border-[#5E6BFF] pl-2.5 py-1">2.0L → 203 g/km (Baseline)</div>
+              </div>
+            </div>
+
+            <!-- Floating Card -->
+            <div class="lg:absolute lg:-bottom-5 lg:-left-10 w-full lg:w-80 glass-panel border border-custom-divider rounded-lg p-4 shadow-2xl z-20 inner-glow">
+              <div class="flex items-center justify-between mb-1.5">
+                <div class="flex items-center gap-2">
+                  <span class="material-symbols-outlined text-[16px] text-[#50d8e9]">eco</span>
+                  <span class="text-[12px] font-semibold text-on-surface">Live Inference Ready</span>
+                </div>
+                <span id="float-co2" class="mono-data text-[12px] text-[#50d8e9]">203 g/km</span>
+              </div>
+              <div class="text-[13px] text-custom-text-muted mb-3">Submit the form to generate a full diagnostic emission report.</div>
+              <button type="button" onclick="document.getElementById('engine-form').submit()" class="w-full bg-[#5E6BFF] hover:bg-[#4e5bf0] text-white py-1.5 rounded text-[12px] font-medium transition-colors">
+                Generate Full Report
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Architecture / Methodology Cards -->
+    <section id="architecture" class="py-24 px-6 md:px-8 border-t border-custom-divider">
+      <div class="max-w-[1516px] w-full mx-auto">
+        <h2 class="font-display text-[32px] md:text-[48px] leading-[1.1] tracking-[-0.04em] text-center text-on-surface mb-16 max-w-4xl mx-auto">
+          Regression modeling, simplified. The architecture of carbon estimation.
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="border border-custom-divider rounded-xl p-6 bg-custom-bg h-[380px] flex flex-col">
+            <div class="mono-data text-custom-text-muted mb-4 text-xs">FIG 0.1 / FEATURE EXTRACTION</div>
+            <div class="flex-1 border border-custom-divider rounded-lg bg-[#0a0a0b] flex items-center justify-center p-6">
+              <svg fill="none" height="100%" viewBox="0 0 200 200" width="100%">
+                <rect height="160" rx="4" stroke="#232426" stroke-width="1" width="160" x="20" y="20"></rect>
+                <line stroke="#232426" stroke-width="1" x1="60" x2="60" y1="20" y2="180"></line>
+                <rect height="40" rx="2" stroke="#5E6BFF" stroke-width="1" width="100" x="70" y="30"></rect>
+                <rect height="90" rx="2" stroke="#232426" stroke-width="1" width="100" x="70" y="80"></rect>
+              </svg>
+            </div>
+          </div>
+          <div class="border border-custom-divider rounded-xl p-6 bg-custom-bg h-[380px] flex flex-col">
+            <div class="mono-data text-custom-text-muted mb-4 text-xs">FIG 0.2 / CORRELATION GRAPH</div>
+            <div class="flex-1 border border-custom-divider rounded-lg bg-[#0a0a0b] flex items-center justify-center p-6">
+              <svg fill="none" height="100%" viewBox="0 0 200 200" width="100%">
+                <circle cx="100" cy="100" r="40" stroke="#50d8e9" stroke-width="1"></circle>
+                <circle cx="40" cy="40" r="10" stroke="#232426" stroke-width="1"></circle>
+                <circle cx="160" cy="40" r="10" stroke="#232426" stroke-width="1"></circle>
+                <circle cx="160" cy="160" r="10" stroke="#232426" stroke-width="1"></circle>
+                <circle cx="40" cy="160" r="10" stroke="#232426" stroke-width="1"></circle>
+                <line stroke="#232426" stroke-width="1" x1="47" x2="71" y1="47" y2="71"></line>
+                <line stroke="#232426" stroke-width="1" x1="153" x2="129" y1="47" y2="71"></line>
+                <line stroke="#232426" stroke-width="1" x1="153" x2="129" y1="153" y2="129"></line>
+                <line stroke="#232426" stroke-width="1" x1="47" x2="71" y1="153" y2="129"></line>
+              </svg>
+            </div>
+          </div>
+          <div class="border border-custom-divider rounded-xl p-6 bg-custom-bg h-[380px] flex flex-col">
+            <div class="mono-data text-custom-text-muted mb-4 text-xs">FIG 0.3 / EMISSION GRADIENT</div>
+            <div class="flex-1 border border-custom-divider rounded-lg bg-[#0a0a0b] flex items-center justify-center p-6">
+              <svg fill="none" height="100%" viewBox="0 0 200 200" width="100%">
+                <path d="M20,100 Q60,20 100,100 T180,100" fill="none" stroke="#E5FD17" stroke-width="1.2"></path>
+                <circle cx="100" cy="100" fill="#E5FD17" r="4"></circle>
+                <line stroke="#232426" stroke-dasharray="4 4" stroke-width="1" x1="100" x2="100" y1="100" y2="180"></line>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Dataset Telemetry Section -->
+    <section id="telemetry" class="py-24 px-6 md:px-8 border-t border-custom-divider">
+      <div class="max-w-[1516px] w-full mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+        <div>
+          <h2 class="font-display text-[36px] md:text-[48px] leading-[1.1] tracking-[-0.04em] text-on-surface mb-6">
+            Turn engine specs into clarity
+          </h2>
+          <p class="text-[18px] text-custom-text-muted leading-relaxed">
+            Built directly on the FuelConsumptionCo2 dataset covering {{ summary.count }} vehicles across compact, mid-size, SUV, and pickup classes. Inspect real-world baselines alongside model predictions.
+          </p>
+        </div>
+        <div class="relative min-h-[420px] w-full">
+          <div class="bg-[#0a0a0b] border border-custom-divider rounded-xl overflow-hidden p-6">
+            <div class="mono-data text-custom-text-muted text-xs mb-3 border-b border-custom-divider pb-2">Dataset Vehicle Telemetry</div>
+            <div class="space-y-1 mb-6">
+              {% for row in summary.samples %}
+              <div class="flex justify-between text-[13px] text-on-surface py-2.5 border-b border-custom-divider-light">
+                <span class="w-2/5 truncate">{{ row.make }} {{ row.model }}</span>
+                <span class="w-2/5 text-custom-text-muted mono-data">{{ row.engine }}L · {{ row.cylinders }} Cyl</span>
+                <span class="w-1/5 text-right mono-data {% if row.co2 >= 250 %}text-[#ffb689]{% elif row.co2 < 180 %}text-[#E5FD17]{% else %}text-[#50d8e9]{% endif %}">{{ row.co2 }} g/km</span>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          <!-- Floating Card -->
+          <div class="mt-4 lg:mt-0 lg:absolute lg:-left-8 lg:bottom-8 w-full lg:w-80 glass-panel border border-custom-divider rounded-lg p-5 shadow-2xl z-10 inner-glow">
+            <div class="text-[12px] font-semibold text-on-surface mb-1.5 flex items-center gap-2">
+              <span class="material-symbols-outlined text-[16px] text-[#5E6BFF]">analytics</span> Model Slope
+            </div>
+            <div class="text-[13px] text-custom-text-muted mb-3">
+              Each additional 1.0L of engine displacement increases predicted CO2 output by <span class="text-on-surface mono-data">39.25 g/km</span>.
+            </div>
+            <a href="#predictor" class="inline-block bg-[#5E6BFF] text-white px-3 py-1.5 rounded text-[12px] font-medium">Test Engine Size</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Class Benchmarks -->
+    <section id="benchmarks" class="py-24 px-6 md:px-8 border-t border-custom-divider">
+      <div class="max-w-[1516px] w-full mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+        <div class="relative min-h-[420px] w-full order-2 lg:order-1">
+          <div class="bg-[#0a0a0b] border border-custom-divider rounded-xl overflow-hidden p-6 h-[380px] flex flex-col justify-between">
+            <div class="flex justify-between mono-data text-custom-text-muted text-xs border-b border-custom-divider pb-2">
+              <span>150 g/km</span><span>225 g/km</span><span>300 g/km</span><span>375+ g/km</span>
+            </div>
+            <div class="space-y-6 my-auto">
+              <div>
+                <div class="flex justify-between text-[12px] mb-1.5"><span>Compact (1.5L – 2.0L)</span><span class="mono-data text-[#E5FD17]">~185 g/km</span></div>
+                <div class="h-7 bg-[#151617] rounded border border-custom-divider overflow-hidden"><div class="h-full bg-[#E5FD17]/30 border-r-2 border-[#E5FD17] w-[42%]"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between text-[12px] mb-1.5"><span>Mid-Size (2.4L – 3.0L)</span><span class="mono-data text-[#50d8e9]">~225 g/km</span></div>
+                <div class="h-7 bg-[#151617] rounded border border-custom-divider overflow-hidden"><div class="h-full bg-[#50d8e9]/30 border-r-2 border-[#50d8e9] w-[58%]"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between text-[12px] mb-1.5"><span>SUV &amp; Pickup (3.5L – 5.3L)</span><span class="mono-data text-[#ffb689]">~310 g/km</span></div>
+                <div class="h-7 bg-[#151617] rounded border border-custom-divider overflow-hidden"><div class="h-full bg-[#ffb689]/30 border-r-2 border-[#ffb689] w-[82%]"></div></div>
+              </div>
+            </div>
+          </div>
+          <!-- Floating Card -->
+          <div class="mt-4 lg:mt-0 lg:absolute lg:-right-8 lg:bottom-8 w-full lg:w-80 glass-panel border border-custom-divider rounded-lg p-5 shadow-2xl z-10 inner-glow">
+            <div class="text-[12px] font-semibold text-on-surface mb-2 flex items-center gap-2">
+              <span class="material-symbols-outlined text-[16px] text-[#50d8e9]">rule</span> Quick Presets
+            </div>
+            <div class="space-y-2">
+              <div class="flex justify-between items-center text-[13px] border-b border-custom-divider pb-2">
+                <span class="text-on-surface">1.8L Hybrid Sedan</span>
+                <button type="button" data-engine="1.8" class="preset-btn text-[#5E6BFF] text-[12px] font-medium">Load</button>
+              </div>
+              <div class="flex justify-between items-center text-[13px]">
+                <span class="text-on-surface">3.5L V6 SUV</span>
+                <button type="button" data-engine="3.5" class="preset-btn text-[#5E6BFF] text-[12px] font-medium">Load</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="order-1 lg:order-2">
+          <h2 class="font-display text-[36px] md:text-[48px] leading-[1.1] tracking-[-0.04em] text-on-surface mb-6">
+            Benchmark every powertrain
+          </h2>
+          <p class="text-[18px] text-custom-text-muted leading-relaxed">
+            Compare engine sizes against real vehicle classes to evaluate emissions impact before procurement, fleet planning, or powertrain selection.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Pipeline Timeline -->
+    <section id="pipeline" class="py-24 px-6 md:px-8 border-t border-custom-divider">
+      <div class="max-w-[1516px] w-full mx-auto relative">
+        <div class="hidden md:block absolute top-[8px] left-0 w-full h-px bg-custom-divider -z-10"></div>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-10">
+          <div class="flex flex-col items-center text-center">
+            <div class="w-4 h-4 rounded-full bg-[#5E6BFF] mb-5 shadow-[0_0_15px_#5E6BFF]"></div>
+            <h3 class="font-display text-[18px] text-on-surface mb-2">Data Ingestion</h3>
+            <p class="text-[14px] text-custom-text-muted">Load 1,067 certified vehicle fuel and emission records.</p>
+          </div>
+          <div class="flex flex-col items-center text-center">
+            <div class="w-3.5 h-3.5 rounded-full bg-[#232426] border border-custom-text-muted mb-5"></div>
+            <h3 class="font-display text-[18px] text-on-surface mb-2">Feature Selection</h3>
+            <p class="text-[14px] text-custom-text-muted">Isolate engine displacement as the primary predictor.</p>
+          </div>
+          <div class="flex flex-col items-center text-center">
+            <div class="w-3.5 h-3.5 rounded-full bg-[#232426] border border-custom-text-muted mb-5"></div>
+            <h3 class="font-display text-[18px] text-on-surface mb-2">Linear Regression</h3>
+            <p class="text-[14px] text-custom-text-muted">Fit slope and intercept via scikit-learn OLS model.</p>
+          </div>
+          <div class="flex flex-col items-center text-center">
+            <div class="w-3.5 h-3.5 rounded-full bg-[#232426] border border-custom-text-muted mb-5"></div>
+            <h3 class="font-display text-[18px] text-on-surface mb-2">CO2 Inference</h3>
+            <p class="text-[14px] text-custom-text-muted">Deliver instant g/km estimates through Flask API.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Key Insights -->
+    <section class="py-24 px-6 md:px-8 border-t border-custom-divider bg-[#050505]">
+      <div class="max-w-[1516px] w-full mx-auto grid grid-cols-1 lg:grid-cols-5 gap-6">
+        <div class="lg:col-span-3 bg-[#D1EBEB] rounded-2xl p-8 md:p-10 flex flex-col justify-between min-h-[340px]">
+          <p class="font-display text-[26px] md:text-[32px] text-black leading-tight max-w-2xl">
+            "Engine displacement alone explains the strongest linear trend in tailpipe CO2 output—making rapid fleet screening effortless."
+          </p>
+          <div>
+            <div class="font-bold text-black text-[16px]">39.25 g/km per Liter</div>
+            <div class="text-black/70 text-[14px]">Observed Linear Regression Slope</div>
+          </div>
+        </div>
+        <div class="lg:col-span-2 bg-[#C4FF44] rounded-2xl p-8 md:p-10 flex flex-col justify-between min-h-[340px]">
+          <p class="font-display text-[22px] md:text-[26px] text-black leading-tight">
+            "Downsizing from a 3.5L V6 to a 2.0L inline-4 cuts estimated emissions by nearly 59 g/km."
+          </p>
+          <div>
+            <div class="font-bold text-black text-[16px]">1,067 Vehicles Analyzed</div>
+            <div class="text-black/70 text-[14px]">FuelConsumptionCo2 Reference Dataset</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. Final CTA -->
+    <section class="py-28 px-6 md:px-8 border-t border-custom-divider flex flex-col justify-center items-center text-center">
+      <div class="max-w-2xl">
+        <h2 class="font-display text-[44px] md:text-[64px] leading-[1.08] tracking-[-0.05em] text-on-surface mb-8">
+          Predict with precision.<br />Move with clarity.
+        </h2>
+        <div class="flex justify-center gap-4">
+          <a href="#predictor" class="bg-white text-black px-7 py-3 rounded text-[15px] font-bold hover:bg-opacity-90 transition-colors">Launch Predictor</a>
+          <a href="#telemetry" class="bg-transparent border border-custom-divider text-on-surface px-7 py-3 rounded text-[15px] hover:bg-[#1a1b1d] transition-colors">Explore Dataset</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. Footer -->
+    <footer class="bg-custom-sidebar border-t border-custom-divider px-6 md:px-8 py-14">
+      <div class="max-w-[1728px] w-full mx-auto grid grid-cols-2 md:grid-cols-4 gap-10 mb-12">
+        <div class="col-span-2 md:col-span-1">
+          <div class="flex items-center gap-2.5 mb-4">
+            <div class="w-6 h-6 rounded-full border border-custom-text-muted flex items-center justify-center text-on-surface font-display font-bold text-[12px]">E</div>
+            <span class="font-display text-[18px] font-bold text-on-surface">EcoFuel</span>
+          </div>
+          <p class="text-[14px] text-custom-text-muted max-w-xs">Machine learning CO2 emission telemetry for modern fleets and vehicles.</p>
+        </div>
+        <div class="flex flex-col gap-2.5">
+          <div class="mono-data text-custom-text-muted text-xs mb-1">APPLICATION</div>
+          <a class="text-[14px] text-on-surface hover:text-primary transition-colors" href="#predictor">CO2 Predictor</a>
+          <a class="text-[14px] text-on-surface hover:text-primary transition-colors" href="#regression-chart">Regression Curve</a>
+          <a class="text-[14px] text-on-surface hover:text-primary transition-colors" href="#benchmarks">Benchmarks</a>
+        </div>
+        <div class="flex flex-col gap-2.5">
+          <div class="mono-data text-custom-text-muted text-xs mb-1">MODEL</div>
+          <a class="text-[14px] text-on-surface hover:text-primary transition-colors" href="#architecture">Linear Regression</a>
+          <a class="text-[14px] text-on-surface hover:text-primary transition-colors" href="#telemetry">FuelConsumptionCo2</a>
+          <a class="text-[14px] text-on-surface hover:text-primary transition-colors" href="#pipeline">Inference Pipeline</a>
+        </div>
+        <div class="flex flex-col gap-2.5">
+          <div class="mono-data text-custom-text-muted text-xs mb-1">ENDPOINTS</div>
+          <span class="mono-data text-[13px] text-custom-text-muted">GET /</span>
+          <span class="mono-data text-[13px] text-custom-text-muted">POST /</span>
+          <span class="mono-data text-[13px] text-custom-text-muted">POST /api/predict</span>
+        </div>
+      </div>
+      <div class="max-w-[1728px] w-full mx-auto flex flex-col sm:flex-row justify-between items-center border-t border-custom-divider pt-6 gap-4">
+        <div class="mono-data text-custom-text-muted text-xs">© 2026 EcoFuel Telemetry. Built with Flask &amp; scikit-learn.</div>
+        <div class="mono-data text-custom-text-muted text-xs">Model: LinearRegression (ENGINESIZE → CO2EMISSIONS)</div>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    const engineInput = document.getElementById("engine-input");
+    const engineSlider = document.getElementById("engine-slider");
+    const kpiCo2 = document.getElementById("kpi-co2");
+    const kpiDelta = document.getElementById("kpi-delta");
+    const kpiEngine = document.getElementById("kpi-engine");
+    const kpiTier = document.getElementById("kpi-tier");
+    const kpiTierStatus = document.getElementById("kpi-tier-status");
+    const intelRec = document.getElementById("intel-rec");
+    const intelDot = document.getElementById("intel-dot");
+    const floatCo2 = document.getElementById("float-co2");
+    const thresholdBar = document.getElementById("threshold-bar");
+    const thresholdLabel = document.getElementById("threshold-label");
+    const inferenceLog = document.getElementById("inference-log");
+    const markerV = document.getElementById("marker-v");
+    const markerGlow = document.getElementById("marker-glow");
+    const markerDot = document.getElementById("marker-dot");
+
+    const FLEET_AVG = {{ summary.avg_co2 }};
+
+    function updateChartMarker(engine, co2) {
+      const clampedEng = Math.max(1.0, Math.min(7.0, engine));
+      const x = 20 + ((clampedEng - 1.0) / 6.0) * 360;
+      const clampedCo2 = Math.max(120, Math.min(450, co2));
+      const y = 140 - ((clampedCo2 - 120) / 330) * 120;
+      markerV.setAttribute("x1", x);
+      markerV.setAttribute("x2", x);
+      markerGlow.setAttribute("cx", x);
+      markerGlow.setAttribute("cy", y);
+      markerDot.setAttribute("cx", x);
+      markerDot.setAttribute("cy", y);
+    }
+
+    async function runLivePrediction(engineVal, logEntry = false) {
+      const eng = parseFloat(engineVal);
+      if (isNaN(eng) || eng <= 0) return;
+
+      try {
+        const res = await fetch("/api/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ engine: eng })
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+
+        kpiCo2.textContent = `${data.co2} g/km`;
+        floatCo2.textContent = `${data.co2} g/km`;
+        kpiEngine.textContent = `${data.engine.toFixed(1)} L`;
+        kpiTier.textContent = data.tier.tier;
+        kpiTierStatus.textContent = data.tier.status;
+        kpiTierStatus.style.color = data.tier.color;
+        intelRec.textContent = data.tier.recommendation;
+        intelDot.style.backgroundColor = data.tier.color;
+        markerDot.setAttribute("fill", data.tier.color);
+        markerGlow.setAttribute("fill", data.tier.color);
+
+        const diffPct = Math.round(((data.co2 - FLEET_AVG) / FLEET_AVG) * 100);
+        kpiDelta.textContent = diffPct <= 0 ? `${diffPct}% vs fleet avg` : `+${diffPct}% vs fleet avg`;
+        kpiDelta.style.color = data.tier.color;
+
+        const pct = Math.min(100, Math.max(5, Math.round((data.co2 / 450) * 100)));
+        thresholdBar.style.width = `${pct}%`;
+        thresholdLabel.textContent = `${data.co2} g/km vs 450 g/km max`;
+
+        updateChartMarker(data.engine, data.co2);
+
+        if (logEntry) {
+          const item = document.createElement("div");
+          item.className = "text-[12px] mono-data text-on-surface border-l-2 border-[#5E6BFF] pl-2.5 py-1";
+          item.textContent = `${data.engine.toFixed(1)}L → ${data.co2} g/km (${data.tier.tier})`;
+          inferenceLog.prepend(item);
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    engineSlider.addEventListener("input", (e) => {
+      engineInput.value = e.target.value;
+      runLivePrediction(e.target.value, false);
+    });
+
+    engineInput.addEventListener("input", (e) => {
+      const val = parseFloat(e.target.value);
+      if (!isNaN(val)) {
+        engineSlider.value = Math.max(1.0, Math.min(7.0, val));
+        runLivePrediction(val, false);
+      }
+    });
+
+    document.querySelectorAll(".preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const val = btn.getAttribute("data-engine");
+        engineInput.value = val;
+        engineSlider.value = Math.max(1.0, Math.min(7.0, parseFloat(val)));
+        runLivePrediction(val, true);
+        document.getElementById("predictor").scrollIntoView({ behavior: "smooth" });
+      });
+    });
+  </script>
+</body>
+</html>
